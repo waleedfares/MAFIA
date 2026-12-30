@@ -14,17 +14,26 @@ const publicOrigin = process.env.PUBLIC_ORIGIN
   : null;
 if (publicOrigin && publicOrigin.protocol !== "https:")
   throw Error("PUBLIC_ORIGIN must use HTTPS.");
+const allowedOrigins = publicOrigin ? [publicOrigin.origin] : [];
+if (publicOrigin && process.env.FRONTEND_ORIGIN) {
+  const frontend = new URL(process.env.FRONTEND_ORIGIN);
+  if (frontend.protocol !== "https:")
+    throw Error("FRONTEND_ORIGIN must use HTTPS.");
+  allowedOrigins.push(frontend.origin);
+}
 const server = createServer(app);
 const io = new Server(server, {
   maxHttpBufferSize: 4096,
   serveClient: false,
+  // Polling needs CORS headers. Check WebSocket origins explicitly below as well.
+  cors: publicOrigin ? { origin: allowedOrigins } : false,
   allowRequest: (req, cb) => {
     if (publicOrigin) {
       // Same-origin polling GETs may omit Origin.
       return cb(
         null,
         req.headers.host === publicOrigin.host &&
-          (!req.headers.origin || req.headers.origin === publicOrigin.origin),
+          (!req.headers.origin || allowedOrigins.includes(req.headers.origin)),
       );
     }
     try {

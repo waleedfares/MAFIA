@@ -36,7 +36,12 @@ import "@fontsource/anton/latin.css";
 import "@fontsource/barlow-condensed/latin-600.css";
 import "./style.css";
 
-const socket = io({ autoConnect: false });
+// The Vercel build serves static files. Both public sites share the VPS rooms.
+const gameServer =
+  location.origin === "https://mafia-neon-six.vercel.app"
+    ? "https://mafia.51-20-12-89.sslip.io"
+    : location.origin;
+const socket = io(gameServer, { autoConnect: false });
 const read = (key, def = null) => {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? def;

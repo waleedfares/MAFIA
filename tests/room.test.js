@@ -2,12 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { get } from "node:http";
 import { io } from "socket.io-client";
 
 test("public proxy origin, LAN privacy and room limits", { timeout: 10000 }, async (t) => {
   const origin = "https://mafia.example";
+  const frontend = "https://mafia-neon-six.vercel.app";
   const server = spawn(process.execPath, ["server/index.js"], {
-    env: { ...process.env, PORT: 0, PUBLIC_ORIGIN: origin },
+    env: { ...process.env, PORT: 0, PUBLIC_ORIGIN: origin, FRONTEND_ORIGIN: frontend },
   });
   t.after(() => server.kill());
   const [data] = await once(server.stdout, "data");
@@ -26,6 +28,22 @@ test("public proxy origin, LAN privacy and room limits", { timeout: 10000 }, asy
   }
   const ip = "192.0.2.1";
   await once(client("http://mafia.example", ip), "connect_error");
+  const unrelated = "https://other.vercel.app";
+  await once(client(unrelated, ip), "connect_error");
+  async function poll(Origin) {
+    const req = get(url + "/socket.io/?transport=polling&EIO=4", {
+      headers: { Host: "mafia.example", Origin },
+    });
+    const [response] = await once(req, "response");
+    response.resume();
+    return response;
+  }
+  const allowed = await poll(frontend);
+  assert.equal(allowed.statusCode, 200);
+  assert.equal(allowed.headers["access-control-allow-origin"], frontend);
+  const blocked = await poll(unrelated);
+  assert.equal(blocked.statusCode, 403);
+  assert.equal(blocked.headers["access-control-allow-origin"], undefined);
   const host = client(origin, ip);
   await once(host, "connect");
   const create = (s) =>
@@ -37,7 +55,7 @@ test("public proxy origin, LAN privacy and room limits", { timeout: 10000 }, asy
   const retry = client(origin, ip);
   await once(retry, "connect");
   assert.match((await create(retry)).error, /Too many/);
-  const other = client(origin, "192.0.2.2");
+  const other = client(frontend, "192.0.2.2");
   await once(other, "connect");
   assert.ok((await create(other)).code);
 });
