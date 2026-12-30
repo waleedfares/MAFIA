@@ -1,0 +1,20 @@
+[Unit]
+Description=Tareqmafia multiplayer game
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/mafia/current
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=PUBLIC_ORIGIN=https://mafia.51-20-12-89.sslip.io
+ExecStart=/opt/node24/bin/node server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

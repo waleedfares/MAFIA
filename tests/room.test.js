@@ -4,12 +4,50 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { io } from "socket.io-client";
 
+test("public proxy origin, LAN privacy and room limits", { timeout: 10000 }, async (t) => {
+  const origin = "https://mafia.example";
+  const server = spawn(process.execPath, ["server/index.js"], {
+    env: { ...process.env, PORT: 0, PUBLIC_ORIGIN: origin },
+  });
+  t.after(() => server.kill());
+  const [data] = await once(server.stdout, "data");
+  const port = data.toString().match(/localhost:(\d+)/)[1];
+  const url = "http://127.0.0.1:" + port;
+  assert.deepEqual(await (await fetch(url + "/local-addresses")).json(), []);
+  function client(Origin, ip) {
+    const s = io(url, {
+      transports: ["websocket"],
+      extraHeaders: { Host: "mafia.example", Origin, "X-Real-IP": ip },
+      reconnection: false,
+      forceNew: true,
+    });
+    t.after(() => s.close());
+    return s;
+  }
+  const ip = "192.0.2.1";
+  await once(client("http://mafia.example", ip), "connect_error");
+  const host = client(origin, ip);
+  await once(host, "connect");
+  const create = (s) =>
+    s.timeout(1000).emitWithAck("play", { action: "create", name: "Host", avatar: 1 });
+  for (let i = 0; i < 12; i++) {
+    assert.ok((await create(host)).code);
+    await host.timeout(1000).emitWithAck("play", { action: "leave" });
+  }
+  const retry = client(origin, ip);
+  await once(retry, "connect");
+  assert.match((await create(retry)).error, /Too many/);
+  const other = client(origin, "192.0.2.2");
+  await once(other, "connect");
+  assert.ok((await create(other)).code);
+});
+
 test(
   "20 seats, session recovery, capacity, permissions and personalized views",
   { timeout: 25000 },
   async (t) => {
     const server = spawn(process.execPath, ["server/index.js"], {
-      env: { ...process.env, PORT: 0 },
+      env: { ...process.env, PORT: 0, PUBLIC_ORIGIN: "" },
     });
     const sockets = [];
     t.after(() => {

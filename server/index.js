@@ -7,11 +7,26 @@ import { Game, maxMafia } from "./game.js";
 import { fileURLToPath } from "node:url";
 
 const app = express();
+app.disable("x-powered-by");
+// In public mode Caddy is the only entry point and terminates TLS.
+const publicOrigin = process.env.PUBLIC_ORIGIN
+  ? new URL(process.env.PUBLIC_ORIGIN)
+  : null;
+if (publicOrigin && publicOrigin.protocol !== "https:")
+  throw Error("PUBLIC_ORIGIN must use HTTPS.");
 const server = createServer(app);
 const io = new Server(server, {
   maxHttpBufferSize: 4096,
   serveClient: false,
   allowRequest: (req, cb) => {
+    if (publicOrigin) {
+      // Same-origin polling GETs may omit Origin.
+      return cb(
+        null,
+        req.headers.host === publicOrigin.host &&
+          (!req.headers.origin || req.headers.origin === publicOrigin.origin),
+      );
+    }
     try {
       cb(
         null,
@@ -26,10 +41,12 @@ const io = new Server(server, {
 const port = Number(process.env.PORT || 3000);
 let lan = [];
 try {
-  lan = Object.values(networkInterfaces())
-    .flat()
-    .filter((i) => i.family === "IPv4" && !i.internal)
-    .map((i) => "http://" + i.address + ":" + port);
+  if (!publicOrigin) {
+    lan = Object.values(networkInterfaces())
+      .flat()
+      .filter((i) => i.family === "IPv4" && !i.internal)
+      .map((i) => "http://" + i.address + ":" + port);
+  }
 } catch {
   console.warn("Auto-detection of Wi-Fi address unavailable.");
 }
@@ -41,6 +58,18 @@ app.get("/local-addresses", (req, res) =>
 );
 app.use(express.static(fileURLToPath(new URL("../dist", import.meta.url))));
 const rooms = new Map();
+// Share limits across reconnects, allowing a whole group on one Wi-Fi network.
+const attempts = new Map();
+setInterval(() => attempts.clear(), 60000).unref();
+function checkRoomRequest(socket, action) {
+  if (!publicOrigin) return;
+  // The loopback proxy overwrites X-Real-IP on every request.
+  const ip = socket.handshake.headers["x-real-ip"] || socket.handshake.address;
+  const counts = attempts.get(ip) || { create: 0, join: 0, resume: 0 };
+  attempts.set(ip, counts);
+  if (++counts[action] > (action === "create" ? 12 : 120))
+    throw Error("Too many room requests. Try again in a minute.");
+}
 function closeRoom(room, why) {
   rooms.delete(room.code);
   clearTimeout(room.timer);
@@ -126,6 +155,7 @@ io.on("connection", (socket) => {
       }
       if (["create", "join", "resume"].includes(action)) {
         if (room) throw Error("You already have a seat.");
+        checkRoomRequest(socket, action);
         if (action === "create") {
           if (rooms.size >= 1000) throw Error("Server full. Try later.");
           let key;
@@ -168,7 +198,7 @@ io.on("connection", (socket) => {
     }
   });
 });
-server.listen(port, "0.0.0.0", () =>
+server.listen(port, publicOrigin ? "127.0.0.1" : "0.0.0.0", () =>
   console.log(
     "Tareqmafia ready. Open http://localhost:" +
       server.address().port +

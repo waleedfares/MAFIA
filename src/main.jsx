@@ -383,6 +383,7 @@ function Lobby({ s, me, send, leave }) {
     [index, setIndex] = useState(0),
     [copied, setCopied] = useState("");
   useEffect(() => {
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) return;
     fetch("/local-addresses")
       .then((r) => r.json())
       .then(setLan)
@@ -837,7 +838,11 @@ function App() {
   useEffect(() => {
     socket.on("connect", () => {
       connect(true);
+      report("");
       if (session.current) send({ action: "resume", ...session.current });
+    });
+    socket.on("connect_error", () => {
+      warn("Can’t reach the game server. Retrying…");
     });
     socket.on("disconnect", () => connect(false));
     socket.on("closed", (reason) => {

@@ -2,7 +2,11 @@
 
 A face-to-face Mafia game for 4–20 players with a React interface and a Node.js / Socket.IO server. One phone per person. No accounts, API keys or database.
 
-## Play tonight on the same Wi-Fi
+## Play online
+
+Open [Tareqmafia](https://mafia.51-20-12-89.sslip.io/) on the host's phone and create a room. Share the invite or have guests scan the QR code. Players can use separate networks. Use one browser profile per player and leave narration on for just one device.
+
+## Play locally on the same Wi-Fi
 
 1. Unzip the project on one computer. Install [Node.js 24](https://nodejs.org/) if necessary. On Windows you can now double-click **Play-Windows.cmd** and skip step 2.
 2. Open a terminal in the folder containing package.json. Run these commands.
@@ -20,11 +24,30 @@ The first install downloads dependencies. Once installed and built, use `npm sta
 
 **If phones cannot connect** — localhost only works on the computer serving the game. Use its Wi-Fi IPv4 address, for example `http://192.168.1.23:3000`. If several adapters appear, choose the Wi-Fi one above the QR code. On Windows, run `ipconfig` and look for the Wi-Fi adapter's IPv4 address. Use a trusted private network where devices can communicate. Guest networks may isolate clients. If the browser cannot share a link over local HTTP, use the QR code or type the address.
 
-## Put the code on GitHub
+## Ubuntu deployment
 
-Create a repository and upload the **extracted contents** of this folder, including package.json, package-lock.json, public, src, server and tests. Leave out node_modules and dist. The included .gitignore handles these if you use Git. Uploading the ZIP alone will not start the app.
+The VPS runs one Node 24 instance under systemd. Caddy serves HTTPS on port 443, redirects HTTP on port 80 and forwards the game and Socket.IO to 127.0.0.1:3000. Keep port 3000 private. The hostname encodes the public IPv4 address. If it changes, update both files in `deploy/` that contain the address and share the new URL.
 
-[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) only serves static files. For internet play connect the GitHub repository to a **Node web service** with HTTPS, WebSocket support and one running instance. Serve the browser and Socket.IO from the same domain. For example, on a Node web host use these settings.
+To update this dedicated VPS from a committed revision, run the following in PowerShell from the project root. This replaces the server's Caddy configuration and restarts the game, ending current matches. The server already has Caddy and Node 24 under `/opt/node24`. Pushing to GitHub alone does not deploy changes.
+
+```powershell
+$key = "$HOME\Desktop\mafia.pem"
+$remote = "ubuntu@51.20.12.89"
+$archive = Join-Path $env:TEMP "mafia-release.tar.gz"
+git archive --format=tar.gz -o $archive HEAD
+if ($LASTEXITCODE) { throw "Archive failed" }
+scp -i $key $archive "${remote}:mafia-release.tar.gz"
+if ($LASTEXITCODE) { throw "Upload failed" }
+ssh -i $key $remote 'set -e; stage=$(mktemp -d); tar -xzf mafia-release.tar.gz -C "$stage"; cd "$stage"; bash deploy/release.sh'
+if ($LASTEXITCODE) { throw "Deployment failed" }
+curl.exe -fsS https://mafia.51-20-12-89.sslip.io/health
+```
+
+Check the service with `sudo systemctl status mafia caddy` and logs with `sudo journalctl -u mafia -n 50`. The previous builds remain in `/opt/mafia/releases`. To roll back application code, point `/opt/mafia/current` at a previous build and restart `mafia`.
+
+## Other hosting
+
+Choose a Node web service with HTTPS and WebSocket support. Serve the browser and Socket.IO from the same domain.
 
 | Setting | Value |
 | --- | --- |
