@@ -8,7 +8,7 @@ WorkingDirectory=/opt/mafia/current
 Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=PUBLIC_ORIGIN=https://mafia.51-20-12-89.sslip.io
-Environment=FRONTEND_ORIGIN=https://mafia-neon-six.vercel.app
+Environment=FRONTEND_ORIGIN=https://tareqmafia.vercel.app
 ExecStart=/opt/node24/bin/node server/index.js
 Restart=always
 RestartSec=3

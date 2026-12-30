@@ -1,0 +1,3 @@
+{
+  "buildCommand": "VITE_GAME_SERVER=https://mafia.51-20-12-89.sslip.io npm run build"
+}

@@ -36,11 +36,8 @@ import "@fontsource/anton/latin.css";
 import "@fontsource/barlow-condensed/latin-600.css";
 import "./style.css";
 
-// The Vercel build serves static files. Both public sites share the VPS rooms.
-const gameServer =
-  location.origin === "https://mafia-neon-six.vercel.app"
-    ? "https://mafia.51-20-12-89.sslip.io"
-    : location.origin;
+// Static builds can use a separate backend. The VPS and LAN serve both together.
+const gameServer = import.meta.env.VITE_GAME_SERVER || location.origin;
 const socket = io(gameServer, { autoConnect: false });
 const read = (key, def = null) => {
   try {

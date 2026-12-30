@@ -4,7 +4,7 @@ A face-to-face Mafia game for 4–20 players with a React interface and a Node.j
 
 ## Play online
 
-Open [Tareqmafia on Vercel](https://mafia-neon-six.vercel.app/) or [the VPS site](https://mafia.51-20-12-89.sslip.io/) on the host's phone and create a room. Both sites share the same rooms. Share the invite or have guests scan the QR code. Players can use separate networks. Return to the same site and browser to reclaim a seat. Leave narration on for just one device.
+Open [Tareqmafia on Vercel](https://tareqmafia.vercel.app/) or [the VPS site](https://mafia.51-20-12-89.sslip.io/) on the host's phone and create a room. Both sites share the same rooms. Share the invite or have guests scan the QR code. Players can use separate networks. Return to the same site and browser to reclaim a seat. Leave narration on for just one device.
 
 ## Play locally on the same Wi-Fi
 
@@ -26,9 +26,9 @@ The first install downloads dependencies. Once installed and built, use `npm sta
 
 ## Ubuntu deployment
 
-The VPS runs one Node 24 instance under systemd. Caddy serves HTTPS on port 443, redirects HTTP on port 80 and forwards the game and Socket.IO to 127.0.0.1:3000. Keep port 3000 private. The hostname encodes the public IPv4 address. If it changes, update `deploy/Caddyfile`, `deploy/mafia.service` and `src/main.jsx`, then redeploy both sites.
+The VPS runs one Node 24 instance under systemd. Caddy serves HTTPS on port 443, redirects HTTP on port 80 and forwards the game and Socket.IO to 127.0.0.1:3000. Keep port 3000 private. The hostname encodes the public IPv4 address. If it changes, update `deploy/Caddyfile`, `deploy/mafia.service` and `vercel.json`, then redeploy both sites.
 
-Vercel builds the static frontend from GitHub. On that exact site, `src/main.jsx` directs Socket.IO to the VPS. The server allows the two HTTPS origins set by `PUBLIC_ORIGIN` and `FRONTEND_ORIGIN` in the systemd unit. If the Vercel domain changes, update the frontend and the unit together. Other hosts, including local games, use same-origin connections.
+Vercel builds the static frontend from GitHub. Its build command in `vercel.json` sets `VITE_GAME_SERVER` to the VPS URL. The VPS and local builds use same-origin connections by default. The backend only allows the two HTTPS origins set by `PUBLIC_ORIGIN` and `FRONTEND_ORIGIN`. After a Vercel domain change, update `FRONTEND_ORIGIN` in `deploy/mafia.service` and redeploy the VPS. No frontend edits are needed.
 
 To update this dedicated VPS from a committed revision, run the following in PowerShell from the project root. This replaces the server's Caddy configuration and restarts the game, ending current matches. The server already has Caddy and Node 24 under `/opt/node24`. Pushing to GitHub alone does not deploy changes.
 

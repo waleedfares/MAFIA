@@ -7,7 +7,7 @@ import { io } from "socket.io-client";
 
 test("public proxy origin, LAN privacy and room limits", { timeout: 10000 }, async (t) => {
   const origin = "https://mafia.example";
-  const frontend = "https://mafia-neon-six.vercel.app";
+  const frontend = "https://tareqmafia.vercel.app";
   const server = spawn(process.execPath, ["server/index.js"], {
     env: { ...process.env, PORT: 0, PUBLIC_ORIGIN: origin, FRONTEND_ORIGIN: frontend },
   });
@@ -28,7 +28,7 @@ test("public proxy origin, LAN privacy and room limits", { timeout: 10000 }, asy
   }
   const ip = "192.0.2.1";
   await once(client("http://mafia.example", ip), "connect_error");
-  const unrelated = "https://other.vercel.app";
+  const unrelated = "https://mafia-neon-six.vercel.app";
   await once(client(unrelated, ip), "connect_error");
   async function poll(Origin) {
     const req = get(url + "/socket.io/?transport=polling&EIO=4", {
