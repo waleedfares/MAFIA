@@ -12,16 +12,17 @@ function shuffle(list) {
 }
 export const maxMafia = (n) => Math.max(1, Math.floor(n / 3));
 const night = ["Mafia", "Queen", "King"];
+const votingSeconds = 30;
 const timings = {
   deal: 15,
-  Mafia: 15,
-  Queen: 15,
-  King: 15,
+  Mafia: votingSeconds,
+  Queen: votingSeconds,
+  King: votingSeconds,
   poll: 5,
   dawn: 10,
   debate: 90,
-  vote: 20,
-  runoff: 20,
+  vote: votingSeconds,
+  runoff: votingSeconds,
   verdict: 10,
 };
 function counts(values) {

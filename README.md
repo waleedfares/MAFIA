@@ -65,10 +65,10 @@ Alternatively, use the Dockerfile at the repository root to build and start one 
 ## Rules and defaults
 
 - The host chooses one to floor(players / 3) Mafia. There is one King, one Queen and everyone else is a civilian. The 15-second role reveal uses the same palette for all roles. Mafia can see their crew.
-- Each night runs Mafia → Queen → King. Every turn lasts 15 seconds, including after the Queen dies. Picks can change until the deadline. Everyone else gets a question from the 212-prompt roast deck. A five-second reveal shows the winner without identifying voters. A tied roast chooses one of the leaders at random. The roast winner has no effect on the game.
+- Each night runs Mafia → Queen → King. Every turn lasts 30 seconds, including after the Queen dies. Picks can change until the deadline. Everyone else gets a question from the 212-prompt roast deck. A five-second reveal shows the winner without identifying voters. A tied roast chooses one of the leaders at random. The roast winner has no effect on the game.
 - All living Mafia must agree on a non-Mafia target. A split or missing vote means no kill. The Queen can protect herself and repeat a choice. The King can investigate each other player only once. Only the last choice counts. The result appears privately at the end of the turn and stays under My role.
 - After the morning story, discuss aloud for 90 seconds. Two-thirds of living players, rounded up, can end the discussion early. Dead players can answer roasts and see every role, but cannot influence the match. Stay silent once out.
-- Each anonymous ballot takes 20 seconds. Players can vote for any living player, including themselves, or skip exile. Only totals are public. The leading option wins. A tie triggers one 20-second runoff among tied options, including skip if tied. A second tie or no votes means no exile.
+- Each anonymous ballot takes 30 seconds. Players can vote for any living player, including themselves, or skip exile. Only totals are public. The leading option wins. A tie triggers one 30-second runoff among tied options, including skip if tied. A second tie or no votes means no exile.
 - If the King dies by attack or vote the Mafia immediately win. They also win at parity. If all Mafia are out the city wins. The final screen shows roles and a round history without individual ballots.
 - The room creator has no kick, restart or transfer controls. To play again, return to the menu and create another room.
 

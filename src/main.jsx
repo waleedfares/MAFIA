@@ -60,7 +60,7 @@ const animals =
   );
 const descriptions = {
   Mafia:
-    "Agree on one victim in 15 seconds. If any living Mafia member disagrees or misses the deadline, nobody dies.",
+    "Agree on one victim in 30 seconds. If any living Mafia member disagrees or misses the deadline, nobody dies.",
   Queen:
     "Protect one person each night. You can save yourself or pick the same person again.",
   King: "Investigate one new player each night to learn if they are Mafia. If you die, the Mafia win immediately.",
@@ -185,16 +185,16 @@ function Guide() {
       ))}
       <h3>Night falls</h3>
       <p>
-        Mafia, Queen, then King each get 15 seconds. Everyone else answers a
+        Mafia, Queen, then King each get 30 seconds. Everyone else answers a
         roast question. Tap to change your pick until time runs out. Only the
         winner of each roast is shown. Ties are broken at random.
       </p>
       <h3>Day breaks</h3>
       <p>
         Discuss the news out loud for 90 seconds. Two-thirds of living players
-        can end discussion early. Vote anonymously for a player or skip. The
-        highest total wins. A tie triggers one runoff, then a second tie means
-        no exile.
+        can end discussion early. You have 30 seconds to vote anonymously for
+        a player or skip. The highest total wins. A tie triggers a 30-second
+        runoff. A second tie means no exile.
       </p>
       <h3>Win the city</h3>
       <p>

@@ -42,6 +42,17 @@ test("roles, cap, lobby limits and names", () => {
   for (let i = 1; i < 20; i++) g.add("P" + i, i);
   assert.throws(() => g.add("Extra", 0));
 });
+test("night actions and roast votes share a 30-second timer", () => {
+  const g = table();
+  for (const phase of ["Mafia", "Queen", "King"]) {
+    assert.equal(g.phase, phase);
+    for (const player of g.players) assert.equal(g.view(player).duration, 30);
+    advance(g);
+    assert.equal(g.phase, "poll");
+    assert.equal(g.duration, 5);
+    advance(g);
+  }
+});
 test("only teammates see live picks and a divided vote misses", () => {
   const g = table(),
     [a, b, k, q, c, d] = g.players;
@@ -95,7 +106,7 @@ test("Queen death preserves all three timed phases, spectators see roles but can
   assert.throws(() => pick(g, q, k));
   advance(g, 4);
   assert.equal(g.phase, "Queen");
-  assert.equal(g.duration, 15);
+  assert.equal(g.duration, 30);
   assert.ok(g.players.every((p) => g.view(p).question));
 });
 test("King death ends the game even without parity", () => {
@@ -118,13 +129,14 @@ test("two-thirds, hidden votes, tied runoff, stale requests, skip", () => {
   assert.equal(g.phase, "debate");
   pick(g, q, true);
   assert.equal(g.phase, "vote");
-  assert.equal(g.duration, 20);
+  assert.equal(g.duration, 30);
   assert.throws(() => g.choose(q, c.id, seq));
   pick(g, b, c);
   pick(g, a, d);
   assert.equal(g.view(k).tally, undefined);
   advance(g);
   assert.equal(g.phase, "runoff");
+  assert.equal(g.duration, 30);
   assert.throws(() => pick(g, k, a));
   pick(g, q, d);
   pick(g, a, c);
